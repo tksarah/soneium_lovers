@@ -15,9 +15,8 @@ const copy = {
     leaderboard: "コレクターランキング", search: "アドレスを検索", all: "すべて",
     prev: "前へ", next: "次へ", walletTitle: "あなたのコレクション", address: "ウォレットアドレス",
     check: "確認する", browserWallet: "ウォレット接続", held: "保有中", notHeld: "未保有",
-    noWallet: "このスナップショットでは対象NFTの保有が見つかりませんでした。",
+    noWallet: "このスナップショットでは対象NFTの保有が見つかりませんでした。", you: "あなた",
     demo: "プレビュー用データ", demoNote: "管理画面からNFTを登録して初回集計を完了すると、実データに切り替わります。",
-    stale: "設定更新待ち", staleNote: "NFT設定が変更されています。次の手動集計が完了するまで、数値は以前の構成に基づきます。",
     disclosure: "数値は集計時点のスナップショットです。",
     admin: "管理画面", viewExplorer: "Blockscoutで表示", completion: "コレクション達成度",
   },
@@ -30,9 +29,8 @@ const copy = {
     leaderboard: "Collector leaderboard", search: "Search address", all: "All",
     prev: "Previous", next: "Next", walletTitle: "Your collection", address: "Wallet address",
     check: "Check", browserWallet: "Connect wallet", held: "Held", notHeld: "Missing",
-    noWallet: "No qualifying NFT holdings were found in this snapshot.",
+    noWallet: "No qualifying NFT holdings were found in this snapshot.", you: "YOU",
     demo: "Preview data", demoNote: "Add NFTs in the admin and complete the first sync to replace this preview with live data.",
-    stale: "Sync required", staleNote: "NFT configuration has changed. Values remain based on the previous configuration until the next manual sync completes.",
     disclosure: "Values are a snapshot as of the aggregation time.",
     admin: "Admin", viewExplorer: "View on Blockscout", completion: "Collection completion",
   },
@@ -83,15 +81,22 @@ export function DashboardClient() {
   async function checkWallet(address = walletInput) {
     const normalized = address.trim().toLowerCase();
     setWalletError("");
+    setWallet(undefined);
     if (!/^0x[0-9a-f]{40}$/.test(normalized)) { setWalletError(locale === "ja" ? "有効な0xアドレスを入力してください。" : "Enter a valid 0x address."); return; }
-    const response = await fetch(`/api/wallet/${normalized}`);
-    const payload = await response.json() as { wallet?: WalletRow | null; error?: string };
-    if (!response.ok) { setWalletError(payload.error ?? "Lookup failed"); return; }
-    setWalletInput(normalized);
-    setWallet(payload.wallet ?? null);
+    try {
+      const response = await fetch(`/api/wallet/${normalized}`);
+      const payload = await response.json() as { wallet?: WalletRow | null; error?: string };
+      if (!response.ok) { setWalletError(payload.error ?? "Lookup failed"); return; }
+      setWalletInput(normalized);
+      setWallet(payload.wallet ?? null);
+    } catch {
+      setWalletError(locale === "ja" ? "ウォレット情報を取得できませんでした。" : "Wallet lookup failed.");
+    }
   }
 
   async function connectWallet() {
+    setWalletError("");
+    setWallet(undefined);
     const ethereum = (window as typeof window & { ethereum?: { request(args: { method: string }): Promise<string[]> } }).ethereum;
     if (!ethereum) { setWalletError(locale === "ja" ? "ブラウザウォレットが見つかりません。" : "No browser wallet was found."); return; }
     try {
@@ -121,8 +126,9 @@ export function DashboardClient() {
         </div>
       </section>
 
+      <section className={`wallet-check${wallet === undefined ? " is-idle" : ""}`} id="wallet-check"><div className="wallet-check-copy"><span className="mini-label">READ ONLY · NO SIGNATURE</span><h2>{t.walletTitle}</h2><p>{locale === "ja" ? "アドレスを入力するか、ブラウザウォレットを接続してください。署名や取引は発生しません。" : "Enter an address or connect a browser wallet. No signature or transaction is requested."}</p><div className="wallet-form"><input value={walletInput} onChange={(event) => setWalletInput(event.target.value)} placeholder="0x..." aria-label={t.address} /><button onClick={() => checkWallet()}>{t.check}</button><button className="secondary-button" onClick={connectWallet}>{t.browserWallet}</button></div>{walletError && <div className="form-error">{walletError}</div>}</div>{wallet !== undefined && <WalletResult wallet={wallet} data={data} locale={locale} labels={t} />}</section>
+
       {data.mode === "demo" && <div className="demo-banner"><strong>{t.demo}</strong><span>{t.demoNote}</span></div>}
-      {data.mode === "live" && data.configVersion !== data.snapshotConfigVersion && <div className="demo-banner"><strong>{t.stale}</strong><span>{t.staleNote}</span></div>}
 
       <section className="metric-grid" id="overview">
         <Metric label={t.total} value={number.format(data.totalWallets)} accent="violet" />
@@ -134,7 +140,10 @@ export function DashboardClient() {
       <section className="panel distribution-panel">
         <SectionHeading index="01" title={t.distribution} description={t.distributionSub} />
         <div className="distribution-chart">
-          {data.distribution.map((point) => <div className="distribution-column" key={point.count} title={`${point.count}: ${number.format(point.wallets)}`}><strong>{number.format(point.wallets)}</strong><div className="bar-track"><div className="bar-fill" style={{ height: `${Math.max(4, (point.wallets / maxDistribution) * 100)}%` }} /></div><span>{point.count}</span></div>)}
+          {data.distribution.map((point) => {
+            const isCurrentWallet = wallet?.typeCount === point.count;
+            return <div className={`distribution-column${isCurrentWallet ? " is-current-wallet" : ""}`} key={point.count} title={`${point.count}: ${number.format(point.wallets)}`}><strong>{number.format(point.wallets)}</strong><div className="bar-track"><div className="bar-fill" style={{ height: `${Math.max(4, (point.wallets / maxDistribution) * 100)}%` }} /></div><span>{point.count}{isCurrentWallet && <b>{t.you}</b>}</span></div>;
+          })}
         </div>
         <div className="axis-label">{locale === "ja" ? "保有しているNFTの種類数" : "Number of distinct NFT types held"} →</div>
       </section>
@@ -147,11 +156,9 @@ export function DashboardClient() {
       <section className="content-section" id="ranking">
         <SectionHeading index="03" title={t.leaderboard} description={locale === "ja" ? "保有種類数の多いウォレットを同順位で掲載" : "Wallets ranked by distinct NFT types held"} />
         <div className="ranking-toolbar"><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder={t.search} aria-label={t.search} /><select value={typeFilter} onChange={(event) => { setTypeFilter(Number(event.target.value)); setPage(1); }} aria-label={t.kinds}><option value="0">{t.all}</option>{Array.from({ length: data.nftCount }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} {t.kinds}</option>)}</select></div>
-        <div className="leaderboard-table"><div className="leaderboard-head"><span>RANK</span><span>WALLET</span><span>NFTs</span><span>{t.kinds.toUpperCase()}</span></div>{leaderboard.rows.map((row) => <div className="leaderboard-row" key={row.address}><strong>#{String(row.rank).padStart(2, "0")}</strong><a href={`https://soneium.blockscout.com/address/${row.address}`} target="_blank" rel="noreferrer">{shortAddress(row.address)} ↗</a><div className="tiny-nfts">{row.nftIds.slice(0, 6).map((id) => { const nft = data.nfts.find((item) => item.id === id); return <span key={id} style={{ background: nft?.color }} title={name(id)}>{name(id).slice(0, 1)}</span>; })}{row.nftIds.length > 6 && <i>+{row.nftIds.length - 6}</i>}</div><b>{row.typeCount}<small>/{data.nftCount}</small></b></div>)}</div>
+        <div className="leaderboard-table"><div className="leaderboard-head"><span>RANK</span><span>WALLET</span><span>NFTs</span><span>{t.kinds.toUpperCase()}</span></div>{leaderboard.rows.map((row) => <div className="leaderboard-row" key={row.address}><strong>#{String(row.rank).padStart(2, "0")}</strong><span className="leaderboard-wallet">{shortAddress(row.address)}</span><div className="tiny-nfts">{row.nftIds.slice(0, 6).map((id) => { const nft = data.nfts.find((item) => item.id === id); return <span key={id} style={{ background: nft?.color }} title={name(id)}>{name(id).slice(0, 1)}</span>; })}{row.nftIds.length > 6 && <i>+{row.nftIds.length - 6}</i>}</div><b>{row.typeCount}<small>/{data.nftCount}</small></b></div>)}</div>
         <div className="pager"><button disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>← {t.prev}</button><span>{page} / {Math.max(1, Math.ceil(leaderboard.total / leaderboard.pageSize))}</span><button disabled={page * leaderboard.pageSize >= leaderboard.total} onClick={() => setPage((value) => value + 1)}>{t.next} →</button></div>
       </section>
-
-      <section className="wallet-check" id="wallet-check"><div className="wallet-check-copy"><span className="mini-label">READ ONLY · NO SIGNATURE</span><h2>{t.walletTitle}</h2><p>{locale === "ja" ? "アドレスを入力するか、ブラウザウォレットを接続してください。署名や取引は発生しません。" : "Enter an address or connect a browser wallet. No signature or transaction is requested."}</p><div className="wallet-form"><input value={walletInput} onChange={(event) => setWalletInput(event.target.value)} placeholder="0x..." aria-label={t.address} /><button onClick={() => checkWallet()}>{t.check}</button><button className="secondary-button" onClick={connectWallet}>{t.browserWallet}</button></div>{walletError && <div className="form-error">{walletError}</div>}</div>{wallet !== undefined && <WalletResult wallet={wallet} data={data} locale={locale} labels={t} />}</section>
 
       <footer><div className="brand"><span className="brand-mark">S</span><span>COLLECTION<br />LENS</span></div><p>{t.disclosure}</p><a href="/admin">{t.admin} →</a></footer>
     </main>
