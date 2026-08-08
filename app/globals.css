@@ -31,7 +31,7 @@ main { min-height:100vh; overflow:hidden; position:relative; background:radial-g
 .primary-button { background:#7958f6;padding:15px 20px 15px 22px;border-radius:4px;font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:32px;box-shadow:0 12px 32px rgba(89,54,213,.28); }
 .snapshot-note { color:#69738c;font-size:10px;letter-spacing:.12em; }
 .hero-visual { width:min(100%,460px);aspect-ratio:1;justify-self:end;position:relative;display:grid;place-items:center; }
-.hero-image { position:absolute;inset:0;border:1px solid rgba(255,255,255,.13);border-radius:24px;overflow:hidden;background:#0a0f20;box-shadow:0 32px 80px rgba(0,0,0,.42); }
+.hero-image { position:absolute;inset:0;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse closest-side at center,#000 56%,rgba(0,0,0,.96) 66%,rgba(0,0,0,.72) 78%,rgba(0,0,0,.28) 90%,transparent 100%);mask-image:radial-gradient(ellipse closest-side at center,#000 56%,rgba(0,0,0,.96) 66%,rgba(0,0,0,.72) 78%,rgba(0,0,0,.28) 90%,transparent 100%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%; }
 .hero-image:after { content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,92,255,.12),transparent 48%,rgba(5,8,20,.28));pointer-events:none; }
 .hero-image img { object-fit:cover; }
 .hero-orbits { position:relative;width:min(100%,410px);height:auto;aspect-ratio:1;border:1px solid rgba(255,255,255,.08);border-radius:50%; }
