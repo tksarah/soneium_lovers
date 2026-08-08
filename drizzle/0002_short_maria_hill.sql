@@ -1,0 +1,1 @@
+ALTER TABLE `series` ADD `hero_image_key` text;

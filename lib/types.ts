@@ -22,6 +22,7 @@ export type DashboardData = {
   titleEn: string;
   descriptionJa: string;
   descriptionEn: string;
+  heroImageUrl: string | null;
   targetBlock: string;
   updatedAt: string;
   configVersion: number;
@@ -73,6 +74,7 @@ export type SeriesConfig = {
   titleEn: string;
   descriptionJa: string;
   descriptionEn: string;
+  heroImageKey: string | null;
   configVersion: number;
   currentSnapshotId: string | null;
   nfts: Array<{

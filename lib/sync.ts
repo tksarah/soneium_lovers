@@ -229,6 +229,7 @@ async function finalizeStep(job: JobRow) {
     titleEn: config.titleEn,
     descriptionJa: config.descriptionJa,
     descriptionEn: config.descriptionEn,
+    heroImageUrl: config.heroImageKey ? `/api/media/${encodeURIComponent(config.heroImageKey)}` : null,
     targetBlock: job.target_block,
     updatedAt: new Date().toISOString(),
     configVersion: config.configVersion,

@@ -28,7 +28,7 @@ export function getMediaBucket(): R2Bucket {
 }
 
 const schemaStatements = [
-  `CREATE TABLE IF NOT EXISTS series (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title_ja TEXT NOT NULL, title_en TEXT NOT NULL, description_ja TEXT NOT NULL DEFAULT '', description_en TEXT NOT NULL DEFAULT '', config_version INTEGER NOT NULL DEFAULT 1, current_snapshot_id TEXT, updated_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS series (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title_ja TEXT NOT NULL, title_en TEXT NOT NULL, description_ja TEXT NOT NULL DEFAULT '', description_en TEXT NOT NULL DEFAULT '', hero_image_key TEXT, config_version INTEGER NOT NULL DEFAULT 1, current_snapshot_id TEXT, updated_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS nft_items (id TEXT PRIMARY KEY, series_id TEXT NOT NULL, name_ja TEXT NOT NULL, name_en TEXT NOT NULL, contract_address TEXT NOT NULL, image_key TEXT, sort_order INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_nft_series_contract ON nft_items(series_id, contract_address)`,
   `CREATE INDEX IF NOT EXISTS idx_nft_series_order ON nft_items(series_id, active, sort_order)`,
@@ -82,6 +82,7 @@ export async function getSeriesConfig(): Promise<SeriesConfig> {
     titleEn: String(seriesRow.title_en),
     descriptionJa: String(seriesRow.description_ja ?? ""),
     descriptionEn: String(seriesRow.description_en ?? ""),
+    heroImageKey: seriesRow.hero_image_key ? String(seriesRow.hero_image_key) : null,
     configVersion: Number(seriesRow.config_version),
     currentSnapshotId: seriesRow.current_snapshot_id ? String(seriesRow.current_snapshot_id) : null,
     nfts: nftRows.map((row) => ({
@@ -111,6 +112,7 @@ export async function getLiveDashboard(): Promise<DashboardData | null> {
     titleEn: config.titleEn,
     descriptionJa: config.descriptionJa,
     descriptionEn: config.descriptionEn,
+    heroImageUrl: config.heroImageKey ? `/api/media/${encodeURIComponent(config.heroImageKey)}` : null,
     configVersion: config.configVersion,
   };
 }

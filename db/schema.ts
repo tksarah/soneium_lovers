@@ -7,6 +7,7 @@ export const series = sqliteTable("series", {
   titleEn: text("title_en").notNull(),
   descriptionJa: text("description_ja").notNull().default(""),
   descriptionEn: text("description_en").notNull().default(""),
+  heroImageKey: text("hero_image_key"),
   configVersion: integer("config_version").notNull().default(1),
   currentSnapshotId: text("current_snapshot_id"),
   updatedAt: text("updated_at").notNull(),

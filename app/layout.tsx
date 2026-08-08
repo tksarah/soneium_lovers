@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: base,
     title: { default: "Soneium Collection Lens", template: "%s · Soneium Collection Lens" },
-    description: "Soneium NFTシリーズの保有分布、組み合わせ、コンプリート状況を可視化するコレクター分析サイト。",
+    description: "Soneium NFTシリーズの保有分布、コレクション、コンプリート状況を可視化するコレクター分析サイト。",
     icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
     openGraph: { title: "Soneium Collection Lens", description: "See how a twelve-piece NFT series comes together across the Soneium collector community.", type: "website", images: [{ url: image, width: 1728, height: 904 }] },
     twitter: { card: "summary_large_image", title: "Soneium Collection Lens", images: [image] },

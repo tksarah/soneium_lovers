@@ -17,6 +17,9 @@ test("server-renders the collection dashboard", async () => {
   assert.match(html, /Soneium Collection Lens/i);
   assert.match(html, /ユニーク保有ウォレット/);
   assert.match(html, /コレクターランキング/);
+  assert.match(html, /最終更新/);
+  assert.match(html, /数値は集計時点のスナップショットです。/);
   assert.match(html, /READ ONLY/);
+  assert.doesNotMatch(html, /組み合わせ|BLOCK 12,845,901/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/i);
 });

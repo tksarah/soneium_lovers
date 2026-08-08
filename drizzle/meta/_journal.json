@@ -15,6 +15,13 @@
       "when": 1786155672347,
       "tag": "0001_late_silvermane",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1786227069316,
+      "tag": "0002_short_maria_hill",
+      "breakpoints": true
     }
   ]
 }

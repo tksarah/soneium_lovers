@@ -10,6 +10,7 @@ export const demoDashboard: DashboardData = {
   titleEn: "Soneium Collection Lens",
   descriptionJa: "12のNFTが描く、コレクターコミュニティの現在地。",
   descriptionEn: "A clear view of the collector community across twelve NFTs.",
+  heroImageUrl: null,
   targetBlock: "12,845,901",
   updatedAt: "2026-08-08T01:00:00.000Z",
   configVersion: 1,
