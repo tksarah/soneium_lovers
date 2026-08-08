@@ -37,11 +37,12 @@ const copy = {
 } as const;
 
 const number = new Intl.NumberFormat("en-US");
+const LEADERBOARD_PAGE_SIZE = 10;
 
 export function DashboardClient() {
   const [locale, setLocale] = useState<Locale>("ja");
   const [data, setData] = useState<DashboardData>(demoDashboard);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardResponse>({ rows: demoWallets.slice(0, 20), page: 1, pageSize: 20, total: demoWallets.length, demo: true });
+  const [leaderboard, setLeaderboard] = useState<LeaderboardResponse>({ rows: demoWallets.slice(0, LEADERBOARD_PAGE_SIZE), page: 1, pageSize: LEADERBOARD_PAGE_SIZE, total: demoWallets.length, demo: true });
   const [page, setPage] = useState(1);
   const [typeFilter, setTypeFilter] = useState(0);
   const [query, setQuery] = useState("");
@@ -57,7 +58,7 @@ export function DashboardClient() {
   }, []);
 
   useEffect(() => {
-    const params = new URLSearchParams({ page: String(page), pageSize: "20" });
+    const params = new URLSearchParams({ page: String(page), pageSize: String(LEADERBOARD_PAGE_SIZE) });
     if (typeFilter) params.set("typeCount", String(typeFilter));
     if (query.trim()) params.set("q", query.trim());
     const timer = window.setTimeout(() => {
