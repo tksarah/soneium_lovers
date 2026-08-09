@@ -8,7 +8,7 @@ import type { DashboardData, LeaderboardResponse, Locale, WalletRow } from "@/li
 const copy = {
   ja: {
     overview: "概要", collection: "コレクション", ranking: "ランキング",
-    connect: "ウォレットを確認", total: "ユニーク保有ウォレット", complete: "コンプリート", rate: "達成率",
+    total: "ユニーク保有ウォレット", complete: "コンプリート", rate: "達成率",
     block: "集計ブロック", updated: "最終更新", distribution: "何種類持っている？",
     distributionSub: "シリーズ内で保有しているNFT種類数ごとのウォレット分布",
     kinds: "種類", wallets: "ウォレット", holders: "ホルダー", rare: "希少順位",
@@ -22,7 +22,7 @@ const copy = {
   },
   en: {
     overview: "Overview", collection: "Collection", ranking: "Leaderboard",
-    connect: "Check wallet", total: "Unique holder wallets", complete: "Complete sets", rate: "Completion rate",
+    total: "Unique holder wallets", complete: "Complete sets", rate: "Completion rate",
     block: "Snapshot block", updated: "Last updated", distribution: "How many types?",
     distributionSub: "Wallet distribution by the number of distinct NFTs held in this series",
     kinds: "types", wallets: "wallets", holders: "holders", rare: "rarity rank",
@@ -120,7 +120,7 @@ export function DashboardClient() {
           <div className="eyebrow"><span className="status-dot" /> SONEIUM MAINNET · COLLECTION INTELLIGENCE</div>
           <h1>{locale === "ja" ? data.titleJa : data.titleEn}</h1>
           <p>{locale === "ja" ? data.descriptionJa : data.descriptionEn}</p>
-          <div className="hero-actions"><a className="primary-button" href="#wallet-check">{t.connect}<span>↗</span></a><span className="snapshot-note">{t.updated}: {formatUpdatedAt(data.updatedAt, locale)} JST</span></div>
+          <span className="snapshot-note">{t.updated}: {formatUpdatedAt(data.updatedAt, locale)} JST</span>
         </div>
         <div className="hero-visual" aria-hidden="true">
           {data.heroImageUrl ? <div className="hero-image"><Image src={data.heroImageUrl} alt="" fill sizes="(max-width: 980px) 100vw, 42vw" priority unoptimized /></div> : <div className="hero-orbits"><i /><i /><i /><span>{data.nftCount}<small>NFTs</small></span></div>}
