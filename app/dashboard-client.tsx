@@ -161,7 +161,7 @@ export function DashboardClient() {
         <div className="pager"><button disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>← {t.prev}</button><span>{page} / {Math.max(1, Math.ceil(leaderboard.total / leaderboard.pageSize))}</span><button disabled={page * leaderboard.pageSize >= leaderboard.total} onClick={() => setPage((value) => value + 1)}>{t.next} →</button></div>
       </section>
 
-      <footer><div className="brand"><span className="brand-mark">S</span><span>COLLECTION<br />LENS</span></div><p>{t.disclosure}</p></footer>
+      <footer><div className="brand"><span className="brand-mark">S</span><span>COLLECTION<br />LENS</span></div><p>{t.disclosure}</p><div className="builder-credit"><span>Builder:</span>{" "}<strong>tksarah</strong></div></footer>
     </main>
   );
 }
