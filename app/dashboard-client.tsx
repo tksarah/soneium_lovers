@@ -18,7 +18,7 @@ const copy = {
     noWallet: "このスナップショットでは対象NFTの保有が見つかりませんでした。", you: "あなた",
     demo: "プレビュー用データ", demoNote: "管理画面からNFTを登録して初回集計を完了すると、実データに切り替わります。",
     disclosure: "数値は集計時点のスナップショットです。",
-    admin: "管理画面", viewExplorer: "Blockscoutで表示", completion: "コレクション達成度",
+    viewExplorer: "Blockscoutで表示", completion: "コレクション達成度",
   },
   en: {
     overview: "Overview", collection: "Collection", ranking: "Leaderboard",
@@ -32,7 +32,7 @@ const copy = {
     noWallet: "No qualifying NFT holdings were found in this snapshot.", you: "YOU",
     demo: "Preview data", demoNote: "Add NFTs in the admin and complete the first sync to replace this preview with live data.",
     disclosure: "Values are a snapshot as of the aggregation time.",
-    admin: "Admin", viewExplorer: "View on Blockscout", completion: "Collection completion",
+    viewExplorer: "View on Blockscout", completion: "Collection completion",
   },
 } as const;
 
@@ -112,7 +112,7 @@ export function DashboardClient() {
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Soneium Collection Lens home"><span className="brand-mark">S</span><span>COLLECTION<br />LENS</span></a>
         <nav aria-label="Primary"><a href="#overview">{t.overview}</a><a href="#collection">{t.collection}</a><a href="#ranking">{t.ranking}</a></nav>
-        <div className="header-actions"><div className="locale-switch" aria-label="Language"><button className={locale === "ja" ? "active" : ""} onClick={() => changeLocale("ja")}>JP</button><button className={locale === "en" ? "active" : ""} onClick={() => changeLocale("en")}>EN</button></div><a className="admin-link" href="/admin">{t.admin}</a></div>
+        <div className="header-actions"><div className="locale-switch" aria-label="Language"><button className={locale === "ja" ? "active" : ""} onClick={() => changeLocale("ja")}>JP</button><button className={locale === "en" ? "active" : ""} onClick={() => changeLocale("en")}>EN</button></div></div>
       </header>
 
       <section className="hero" id="top">
@@ -161,7 +161,7 @@ export function DashboardClient() {
         <div className="pager"><button disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>← {t.prev}</button><span>{page} / {Math.max(1, Math.ceil(leaderboard.total / leaderboard.pageSize))}</span><button disabled={page * leaderboard.pageSize >= leaderboard.total} onClick={() => setPage((value) => value + 1)}>{t.next} →</button></div>
       </section>
 
-      <footer><div className="brand"><span className="brand-mark">S</span><span>COLLECTION<br />LENS</span></div><p>{t.disclosure}</p><a href="/admin">{t.admin} →</a></footer>
+      <footer><div className="brand"><span className="brand-mark">S</span><span>COLLECTION<br />LENS</span></div><p>{t.disclosure}</p></footer>
     </main>
   );
 }
