@@ -105,15 +105,15 @@ async function fetchStep(job: JobRow, provider: OwnershipProvider) {
   for (let offset = 0; offset < owners.length; offset += OWNER_CHUNK_SIZE) {
     const chunk = owners.slice(offset, offset + OWNER_CHUNK_SIZE);
     const chunkId = crypto.randomUUID();
-    const key = `sync/${job.id}/${nft.id}/${job.pages_fetched}-${offset / OWNER_CHUNK_SIZE}.json`;
+    const key = `sync/${job.id}/${nft.id}/${chunkId}.json`;
     await bucket.put(key, JSON.stringify(chunk), { httpMetadata: { contentType: "application/json" } });
     statements.push(db.prepare("INSERT INTO sync_chunks (id, job_id, nft_id, object_key, owner_count, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending', ?)")
       .bind(chunkId, job.id, nft.id, key, chunk.length, new Date().toISOString()));
   }
-  if (statements.length) await db.batch(statements);
   const nextNftIndex = page.pageKey ? job.nft_index : job.nft_index + 1;
-  await db.prepare("UPDATE sync_jobs SET stage = ?, nft_index = ?, page_key = ?, pages_fetched = pages_fetched + 1, error = NULL, updated_at = ? WHERE id = ?")
-    .bind(statements.length ? "import" : (nextNftIndex >= nfts.length ? "aggregate" : "fetch"), nextNftIndex, page.pageKey, new Date().toISOString(), job.id).run();
+  statements.push(db.prepare("UPDATE sync_jobs SET stage = ?, nft_index = ?, page_key = ?, pages_fetched = pages_fetched + 1, error = NULL, updated_at = ? WHERE id = ?")
+    .bind(statements.length ? "import" : (nextNftIndex >= nfts.length ? "aggregate" : "fetch"), nextNftIndex, page.pageKey, new Date().toISOString(), job.id));
+  await db.batch(statements);
 }
 
 async function importStep(job: JobRow) {
@@ -126,7 +126,22 @@ async function importStep(job: JobRow) {
     return;
   }
   const object = await getMediaBucket().get(chunk.object_key);
-  if (!object) throw new Error("A staged owner chunk is missing");
+  if (!object) {
+    // Another request may have committed and cleaned up this chunk meanwhile.
+    const current = await db.prepare("SELECT status FROM sync_chunks WHERE id = ?").bind(chunk.id).first<{ status: string }>();
+    if (!current || current.status !== "pending") return;
+    // Legacy jobs can have lost their R2 object before the import checkpoint.
+    // Re-fetch the same block rather than silently omitting unknown owners.
+    await db.batch([
+      db.prepare("DELETE FROM staging_memberships WHERE job_id = ?").bind(job.id),
+      db.prepare("DELETE FROM sync_chunks WHERE job_id = ?").bind(job.id),
+      db.prepare("DELETE FROM sync_metrics WHERE job_id = ?").bind(job.id),
+      db.prepare("DELETE FROM snapshot_wallets WHERE snapshot_id = ?").bind(job.snapshot_id),
+      db.prepare("UPDATE sync_jobs SET stage = 'fetch', nft_index = 0, page_key = NULL, pages_fetched = 0, processed_wallets = 0, aggregation_bucket = 0, error = NULL, updated_at = ? WHERE id = ?")
+        .bind(new Date().toISOString(), job.id),
+    ]);
+    return;
+  }
   const owners = JSON.parse(await object.text()) as string[];
   const statements: D1PreparedStatement[] = [];
   for (let offset = 0; offset < owners.length; offset += SQL_ROWS_PER_INSERT) {
@@ -135,13 +150,16 @@ async function importStep(job: JobRow) {
     const bindings = rows.flatMap((address) => [job.id, chunk.nft_id, address, addressBucket(address)]);
     statements.push(db.prepare(`INSERT OR IGNORE INTO staging_memberships (job_id, nft_id, address, bucket) VALUES ${placeholders}`).bind(...bindings));
   }
-  if (statements.length) await db.batch(statements);
-  await getMediaBucket().delete(chunk.object_key);
-  await db.batch([
+  // Memberships and their checkpoint must commit together before R2 cleanup.
+  // The pending predicate also prevents retries from counting a chunk twice.
+  statements.push(
+    db.prepare("UPDATE sync_jobs SET processed_wallets = processed_wallets + ?, updated_at = ? WHERE id = ? AND EXISTS (SELECT 1 FROM sync_chunks WHERE id = ? AND status = 'pending')")
+      .bind(chunk.owner_count, new Date().toISOString(), job.id, chunk.id),
     db.prepare("UPDATE sync_chunks SET status = 'imported' WHERE id = ?").bind(chunk.id),
-    db.prepare("UPDATE sync_jobs SET processed_wallets = processed_wallets + ?, updated_at = ? WHERE id = ?")
-      .bind(chunk.owner_count, new Date().toISOString(), job.id),
-  ]);
+  );
+  await db.batch(statements);
+  // A cleanup failure must not pause an already committed import.
+  await getMediaBucket().delete(chunk.object_key).catch(() => {});
 }
 
 async function aggregateStep(job: JobRow) {
